@@ -2100,6 +2100,11 @@ Shader /*ase_name*/ "Hidden/Epic Replacement Templates/Masked Surface" /*end*/
 					#if defined(SHADOWS_SHADOWMASK) && (UNITY_ALLOWED_MRT_COUNT > 4)
 						outShadowMask = UnityGetRawBakedOcclusions( IN.ambientOrLightmapUV.xy, float3( 0, 0, 0 ) );
 					#endif
+					#if defined(EPIC_WRITE_THERMAL_GBUFFER)
+					if (_ThermalVisionOn > 0.0)
+					    outGBuffer0.rgb = o.Albedo;
+					#endif
+
 					#ifndef UNITY_HDR_ON
 						outEmission.rgb = exp2(-outEmission.rgb);
 					#endif

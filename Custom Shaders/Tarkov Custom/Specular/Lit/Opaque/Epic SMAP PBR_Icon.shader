@@ -25,7 +25,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 		_RippleFakeLightIntensityOffset( "Rain Highlight Mask Threshold", Float ) = 0.7
 		_NdotLOffset( "Rain Highlight Surface Facing Bias", Float ) = 0.4
 		_NightRippleFakeLightOffset( "Rain Highlight Sun Height Fade Offset", Float ) = 0.2
-		_ThermalSettingsMinMaxBaseInfluenceAdd( "Thermal Settings (Min, Max, Base Influence, Add)", Vector ) = ( 0.1, 0.2, 0.28, 0 )
+		_Temperature( "Thermal Settings (Min, Max, Base Influence, Add)", Vector ) = ( 0.1, 0.2, 0.28, 0 )
 		[HideInInspector] _LocalRain( "_LocalRain", Vector ) = ( 0, 0, 0, 0 )
 		[HideInInspector] _LocalRainAverage( "_LocalRainAverage", Vector ) = ( 0, 0, 0, 0 )
 		[Toggle( USEHEAT )] USEHEAT( "Enable Localized Heat Glow", Float ) = 0
@@ -361,7 +361,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 				uniform float _WetDropNormal;
 				uniform float _DiffuseAngularBoost;
 				uniform float _DiffuseBaseStrength;
-				uniform float4 _ThermalSettingsMinMaxBaseInfluenceAdd;
+				uniform float4 _Temperature;
 				uniform float _SpecularAngularBoost;
 				uniform float _SpecularBaseStrength;
 				uniform float4 _HeatColor1;
@@ -739,10 +739,10 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 					}
 					#else
 					{
-						staticSwitch308 = ( Surface_Albedo284 * _ThermalSettingsMinMaxBaseInfluenceAdd.z );
+						staticSwitch308 = ( Surface_Albedo284 * _Temperature.z );
 					}
 					#endif
-					float4 break4_g309 = _ThermalSettingsMinMaxBaseInfluenceAdd;
+					float4 break4_g309 = _Temperature;
 					float ifLocalVar311 = 0;
 					if( _ThermalVisionOn <= 0.0 )
 					{
@@ -1202,7 +1202,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 				uniform float _WetDropNormal;
 				uniform float _DiffuseAngularBoost;
 				uniform float _DiffuseBaseStrength;
-				uniform float4 _ThermalSettingsMinMaxBaseInfluenceAdd;
+				uniform float4 _Temperature;
 				uniform float _SpecularAngularBoost;
 				uniform float _SpecularBaseStrength;
 				uniform float4 _HeatColor1;
@@ -1563,10 +1563,10 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 					}
 					#else
 					{
-						staticSwitch308 = ( Surface_Albedo284 * _ThermalSettingsMinMaxBaseInfluenceAdd.z );
+						staticSwitch308 = ( Surface_Albedo284 * _Temperature.z );
 					}
 					#endif
-					float4 break4_g309 = _ThermalSettingsMinMaxBaseInfluenceAdd;
+					float4 break4_g309 = _Temperature;
 					float ifLocalVar311 = 0;
 					if( _ThermalVisionOn <= 0.0 )
 					{
@@ -1828,6 +1828,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 			AlphaToMask Off
 
 			CGPROGRAM
+				#define EPIC_WRITE_THERMAL_GBUFFER 1
 				#define ASE_GEOMETRY
 				#define ASE_FRAGMENT_NORMAL 0
 				#define ASE_RECEIVE_SHADOWS
@@ -1965,7 +1966,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 				uniform float _WetDropNormal;
 				uniform float _DiffuseAngularBoost;
 				uniform float _DiffuseBaseStrength;
-				uniform float4 _ThermalSettingsMinMaxBaseInfluenceAdd;
+				uniform float4 _Temperature;
 				uniform float _SpecularAngularBoost;
 				uniform float _SpecularBaseStrength;
 				uniform float4 _HeatColor1;
@@ -2333,10 +2334,10 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 					}
 					#else
 					{
-						staticSwitch308 = ( Surface_Albedo284 * _ThermalSettingsMinMaxBaseInfluenceAdd.z );
+						staticSwitch308 = ( Surface_Albedo284 * _Temperature.z );
 					}
 					#endif
-					float4 break4_g309 = _ThermalSettingsMinMaxBaseInfluenceAdd;
+					float4 break4_g309 = _Temperature;
 					float ifLocalVar311 = 0;
 					if( _ThermalVisionOn <= 0.0 )
 					{
@@ -2583,6 +2584,11 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 					#if defined(SHADOWS_SHADOWMASK) && (UNITY_ALLOWED_MRT_COUNT > 4)
 						outShadowMask = UnityGetRawBakedOcclusions( IN.ambientOrLightmapUV.xy, float3( 0, 0, 0 ) );
 					#endif
+					#if defined(EPIC_WRITE_THERMAL_GBUFFER)
+					if (_ThermalVisionOn > 0.0)
+					    outGBuffer0.rgb = o.Albedo;
+					#endif
+
 					#ifndef UNITY_HDR_ON
 						outEmission.rgb = exp2(-outEmission.rgb);
 					#endif
@@ -2717,7 +2723,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 				uniform float _WetDropNormal;
 				uniform float _DiffuseAngularBoost;
 				uniform float _DiffuseBaseStrength;
-				uniform float4 _ThermalSettingsMinMaxBaseInfluenceAdd;
+				uniform float4 _Temperature;
 				uniform float _SpecularAngularBoost;
 				uniform float _SpecularBaseStrength;
 				uniform float4 _HeatColor1;
@@ -3052,10 +3058,10 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon"
 					}
 					#else
 					{
-						staticSwitch308 = ( Surface_Albedo284 * _ThermalSettingsMinMaxBaseInfluenceAdd.z );
+						staticSwitch308 = ( Surface_Albedo284 * _Temperature.z );
 					}
 					#endif
-					float4 break4_g309 = _ThermalSettingsMinMaxBaseInfluenceAdd;
+					float4 break4_g309 = _Temperature;
 					float ifLocalVar311 = 0;
 					if( _ThermalVisionOn <= 0.0 )
 					{
@@ -4114,7 +4120,7 @@ Version=19914
 {"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":61,"pos":[-3500,2050],"params":["Inherit","False","Property","_HeatCenter","Heat Region Center (Local XYZ)","30","1","[HideInInspector]","Create","False","0","0","0","True","0","False","Object","-1","","0,0,0,1","0,0,0,1","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
 {"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":62,"pos":[-3500,2250],"params":["Inherit","False","Property","_HeatSize","Heat Region Size (Local XYZ)","31","1","[HideInInspector]","Create","False","0","0","0","True","0","False","Object","-1","","0.02,0.04,0.02,1","0.02,0.04,0.02,0","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
 {"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":58,"pos":[-3500,2900],"params":["Inherit","False","Property","_HeatVisible","Visible Heat Glow Strength","33","1","[HideInInspector]","Create","False","0","0","0","True","0","False","Object","-1","","1","0","0","0","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":77,"pos":[-3500,1000],"params":["Inherit","False","Property","_ThermalSettingsMinMaxBaseInfluenceAdd","Thermal Settings (Min, Max, Base Influence, Add)","23","0","Create","True","0","0","0","False","0","False","Object","-1","","0.1,0.2,0.28,0","0.1,0.2,0.28,0","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
+{"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":77,"pos":[-3500,1000],"params":["Inherit","False","Property","_Temperature","Thermal Settings (Min, Max, Base Influence, Add)","23","0","Create","True","0","0","0","False","0","False","Object","-1","","0.1,0.2,0.28,0","0.1,0.2,0.28,0","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
 {"type":"AmplifyShaderEditor.SamplerNode, AmplifyShaderEditor","id":13,"pos":[-1792,-112],"params":["Inherit","True","Property","_TextureSample2","Texture Sample 0","3","0","Create","True","0","0","0","False","0","False","","9","None","None","True","0","False","white","Auto","False","Object","-1","Auto","Texture2D","False","8","0","SAMPLER2D","","False","1","FLOAT2","0,0","False","2","FLOAT","0","False","3","FLOAT2","0,0","False","4","FLOAT2","0,0","False","5","FLOAT","1","False","6","FLOAT","0","False","7","SAMPLERSTATE","","False","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":122,"pos":[-1160,-96],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":117,"pos":[-1776,-240],"params":["Inherit","False","Property","_Glossness","Specular Mult","8","0","Create","False","0","0","0","False","0","False","Object","-1","","1","0","0","10","0","1","FLOAT","0"]}
@@ -4126,6 +4132,7 @@ Version=19914
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":5,"pos":[0,0],"params":["Float","False","False","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","New Amplify Shader","ed4c183912885756b3f5c37135bd149f","True","ShadowCaster","0","5","ShadowCaster","0","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","True","False","True","False","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","False","False","True","1","LightMode=ShadowCaster","False","False","0","","110","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","RenderType=Opaque","Queue=Geometry","DisableBatching=False","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","LightMode=ShadowCaster","=","=","=","=","=","=","=","=","=","=","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":6,"pos":[0,0],"params":["Float","False","False","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","New Amplify Shader","ed4c183912885756b3f5c37135bd149f","True","SceneSelectionPass","0","6","SceneSelectionPass","0","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","True","False","True","False","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","True","1","LightMode=SceneSelectionPass","False","False","0","","104","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","RenderType=Opaque","Queue=Geometry","DisableBatching=False","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","LightMode=SceneSelectionPass","=","=","=","=","=","=","=","=","=","=","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":7,"pos":[0,0],"params":["Float","False","False","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","New Amplify Shader","ed4c183912885756b3f5c37135bd149f","True","ScenePickingPass","0","7","ScenePickingPass","0","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","True","False","True","False","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","True","1","LightMode=Picking","False","False","0","","104","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","RenderType=Opaque","Queue=Geometry","DisableBatching=False","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","LightMode=Picking","=","=","=","=","=","=","=","=","=","=","0","Standard","0","True","0"]}
+{"type":"AmplifyShaderEditor.CustomExpressionNode, AmplifyShaderEditor","id":329,"pos":[1375,-180],"params":["Float","False","#define EPIC_WRITE_THERMAL_GBUFFER 1\nreturn Albedo;","3","Create","1","True","Albedo","FLOAT3","0,0,0","In","","Inherit","False","Thermal GBuffer Output","True","False","0","","False","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":1,"pos":[1700,-100],"params":["Float","False","True","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","Tarkov Custom/Specular/Lit/Opaque/Epic SMap PBR_Icon","ed4c183912885756b3f5c37135bd149f","True","ForwardBase","0","1","ForwardBase","17","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","True","1","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","False","True","False","True","False","False","False","False","False","False","False","False","False","True","False","False","False","False","True","1","LightMode=ForwardBase","False","False","0","","3","=","=","=","0","Standard","45","Category","0","0","  Instanced Terrain Normals","1","0","Workflow","0","639281168633805685","Surface","0","0","  Blend","0","0","  Dither Shadows","1","0","Two Sided","1","0","Alpha Clipping","0","0","  Use Shadow Threshold","0","0","Deferred Pass","1","0","Normal Space","0","0","Transmission","0","0","  Transmission Shadow","0.5,False,","0","Translucency","0","0","  Translucency Strength","1,False,","0","  Normal Distortion","0.5,False,","0","  Scattering","2,False,","0","  Direct","0.9,False,","0","  Ambient","0.1,False,","0","  Shadow","0.5,False,","0","Cast Shadows","1","0","Receive Shadows","1","0","Receive Specular","2","0","Receive Reflections","2","0","GPU Instancing","1","0","LOD CrossFade","1","0","Built-in Fog","1","0","Ambient Light","1","0","Meta Pass","1","0","Add Pass","1","0","Override Baked GI","0","0","Write Depth","0","0","  Conservative","0","0","Extra Pre Pass","0","0","Tessellation","0","0","  Phong","0","0","  Strength","0.5,False,","0","  Type","0","0","  Tess","16,False,","0","  Min","10,False,","0","  Max","25,False,","0","  Edge Length","16,False,","0","  Max Displacement","25,False,","0","Disable Batching","0","0","Vertex Position","1","0","0","8","False","True","True","True","True","True","True","True","False","","True","0"]}
 {"wire":[49,0,10,0]}
 {"wire":[49,5,44,0]}
@@ -4367,11 +4374,12 @@ Version=19914
 {"wire":[13,0,9,0]}
 {"wire":[122,0,13,5]}
 {"wire":[122,1,13,4]}
-{"wire":[1,0,312,0]}
+{"wire":[1,0,329,0]}
+{"wire":[329,0,312,0]}
 {"wire":[1,1,285,0]}
 {"wire":[1,3,115,0]}
 {"wire":[1,5,273,0]}
 {"wire":[1,6,124,0]}
 {"wire":[1,2,324,0]}
 ASEEND*/
-//CHKSM=99FB81F1BFBB1D7571F75E070FB7CA02C8A92D12
+//CHKSM=1F7F8CAD0E5D779C967D03767C3A3A727DE59F33

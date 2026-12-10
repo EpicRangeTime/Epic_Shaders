@@ -25,7 +25,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap Retroreflective_Icon"
 		_RippleFakeLightIntensityOffset( "Rain Highlight Mask Threshold", Float ) = 0.7
 		_NdotLOffset( "Rain Highlight Surface Facing Bias", Float ) = 0.4
 		_NightRippleFakeLightOffset( "Rain Highlight Sun Height Fade Offset", Float ) = 0.2
-		_ThermalSettingsMinMaxBaseInfluenceAdd( "Thermal Settings (Min, Max, Base Influence, Add)", Vector ) = ( 0.1, 0.2, 0.28, 0 )
+		_Temperature( "Thermal Settings (Min, Max, Base Influence, Add)", Vector ) = ( 0.1, 0.2, 0.28, 0 )
 		[HideInInspector] _LocalRain( "_LocalRain", Vector ) = ( 0, 0, 0, 0 )
 		[HideInInspector] _LocalRainAverage( "_LocalRainAverage", Vector ) = ( 0, 0, 0, 0 )
 		[Toggle( USEHEAT )] USEHEAT( "Enable Localized Heat Glow", Float ) = 0
@@ -365,7 +365,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap Retroreflective_Icon"
 				uniform float _WetDropNormal;
 				uniform float _DiffuseAngularBoost;
 				uniform float _DiffuseBaseStrength;
-				uniform float4 _ThermalSettingsMinMaxBaseInfluenceAdd;
+				uniform float4 _Temperature;
 				uniform float _SpecularAngularBoost;
 				uniform float _SpecularBaseStrength;
 				uniform float4 _HeatColor1;
@@ -749,10 +749,10 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap Retroreflective_Icon"
 					}
 					#else
 					{
-						staticSwitch308 = ( Surface_Albedo284 * _ThermalSettingsMinMaxBaseInfluenceAdd.z );
+						staticSwitch308 = ( Surface_Albedo284 * _Temperature.z );
 					}
 					#endif
-					float4 break4_g309 = _ThermalSettingsMinMaxBaseInfluenceAdd;
+					float4 break4_g309 = _Temperature;
 					float ifLocalVar311 = 0;
 					if( _ThermalVisionOn <= 0.0 )
 					{
@@ -1225,7 +1225,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap Retroreflective_Icon"
 				uniform float _WetDropNormal;
 				uniform float _DiffuseAngularBoost;
 				uniform float _DiffuseBaseStrength;
-				uniform float4 _ThermalSettingsMinMaxBaseInfluenceAdd;
+				uniform float4 _Temperature;
 				uniform float _SpecularAngularBoost;
 				uniform float _SpecularBaseStrength;
 				uniform float4 _HeatColor1;
@@ -1592,10 +1592,10 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap Retroreflective_Icon"
 					}
 					#else
 					{
-						staticSwitch308 = ( Surface_Albedo284 * _ThermalSettingsMinMaxBaseInfluenceAdd.z );
+						staticSwitch308 = ( Surface_Albedo284 * _Temperature.z );
 					}
 					#endif
-					float4 break4_g309 = _ThermalSettingsMinMaxBaseInfluenceAdd;
+					float4 break4_g309 = _Temperature;
 					float ifLocalVar311 = 0;
 					if( _ThermalVisionOn <= 0.0 )
 					{
@@ -1983,7 +1983,7 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap Retroreflective_Icon"
 				uniform float _WetDropNormal;
 				uniform float _DiffuseAngularBoost;
 				uniform float _DiffuseBaseStrength;
-				uniform float4 _ThermalSettingsMinMaxBaseInfluenceAdd;
+				uniform float4 _Temperature;
 				uniform float _SpecularAngularBoost;
 				uniform float _SpecularBaseStrength;
 				uniform float4 _HeatColor1;
@@ -2318,10 +2318,10 @@ Shader "Tarkov Custom/Specular/Lit/Opaque/Epic SMap Retroreflective_Icon"
 					}
 					#else
 					{
-						staticSwitch308 = ( Surface_Albedo284 * _ThermalSettingsMinMaxBaseInfluenceAdd.z );
+						staticSwitch308 = ( Surface_Albedo284 * _Temperature.z );
 					}
 					#endif
-					float4 break4_g309 = _ThermalSettingsMinMaxBaseInfluenceAdd;
+					float4 break4_g309 = _Temperature;
 					float ifLocalVar311 = 0;
 					if( _ThermalVisionOn <= 0.0 )
 					{
@@ -3371,7 +3371,7 @@ Version=19914
 {"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":61,"pos":[-3500,2050],"params":["Inherit","False","Property","_HeatCenter","Heat Region Center (Local XYZ)","30","1","[HideInInspector]","Create","False","0","0","0","True","0","False","Object","-1","","0,0,0,1","0,0,0,1","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
 {"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":62,"pos":[-3500,2250],"params":["Inherit","False","Property","_HeatSize","Heat Region Size (Local XYZ)","31","1","[HideInInspector]","Create","False","0","0","0","True","0","False","Object","-1","","0.02,0.04,0.02,1","0.02,0.04,0.02,0","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
 {"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":58,"pos":[-3500,2900],"params":["Inherit","False","Property","_HeatVisible","Visible Heat Glow Strength","33","1","[HideInInspector]","Create","False","0","0","0","True","0","False","Object","-1","","1","0","0","0","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":77,"pos":[-3500,1000],"params":["Inherit","False","Property","_ThermalSettingsMinMaxBaseInfluenceAdd","Thermal Settings (Min, Max, Base Influence, Add)","23","0","Create","True","0","0","0","False","0","False","Object","-1","","0.1,0.2,0.28,0","0.1,0.2,0.28,0","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
+{"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":77,"pos":[-3500,1000],"params":["Inherit","False","Property","_Temperature","Thermal Settings (Min, Max, Base Influence, Add)","23","0","Create","True","0","0","0","False","0","False","Object","-1","","0.1,0.2,0.28,0","0.1,0.2,0.28,0","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
 {"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":322,"pos":[900,200],"params":["Inherit","False","300","Visible Heat Emission","1","0","OBJECT","","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":298,"pos":[-1100,2300],"params":["Inherit","False","297","Localized Heat Radiance","1","0","OBJECT","","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.WorldSpaceLightDirHlpNode, AmplifyShaderEditor","id":330,"pos":[450,1430],"params":["Inherit","False","True","1","0","FLOAT","0","False","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
@@ -3660,4 +3660,4 @@ Version=19914
 {"wire":[1,2,324,0]}
 {"wire":[1,29,342,0]}
 ASEEND*/
-//CHKSM=0F4E0AFEEAD1C0184C91FB16F3ECAF573CE7AAF9
+//CHKSM=BB943B3E03014ACC8DB1BB597CC39A6F6420CF22

@@ -32,6 +32,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 		[HDR] _HeatColor1( "Heat Glow Color - Lower Heat", Color ) = ( 1, 0, 0, 1 )
 		[HDR] _HeatColor2( "Heat Glow Color - Higher Heat", Color ) = ( 1, 0.34, 0, 1 )
 		[HideInInspector] _HeatTemp( "Heat Temperature (Celsius - Game Driven)", Float ) = 0
+		_BumpTiling( "Base UV Normal Tiling", Float ) = 1
 		[HideInInspector] _HeatCenter( "Heat Region Center (Local XYZ)", Vector ) = ( 0, 0, 0, 1 )
 		[HideInInspector] _HeatSize( "Heat Region Size (Local XYZ)", Vector ) = ( 0.02, 0.04, 0.02, 1 )
 		[HideInInspector] _HeatThermalFactor( "Game Thermal Brightness Multiplier", Float ) = 1
@@ -348,7 +349,6 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_MainTex);
 				uniform float4 _MainTex_ST;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_ParallaxMap);
-				uniform float4 _ParallaxMap_ST;
 				SamplerState sampler_ParallaxMap;
 				uniform float _Parallax;
 				SamplerState sampler_MainTex;
@@ -364,7 +364,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				uniform float3 _EnvironmentRippleCycle;
 				uniform float _WetDropAlbedo;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_BumpMap);
-				uniform float4 _BumpMap_ST;
+				uniform float _BumpTiling;
 				SamplerState sampler_BumpMap;
 				uniform float _NormalIntensity;
 				uniform float _WetDropNormal;
@@ -383,7 +383,6 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				uniform float _Glossness;
 				uniform float _WetDropGlossness;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_SpecMap);
-				uniform float4 _SpecMap_ST;
 				SamplerState sampler_SpecMap;
 				uniform float _Specularness;
 				uniform float _WetDropSpecular;
@@ -615,11 +614,11 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 ase_viewVectorTS =  tanToWorld0 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz ).x + tanToWorld1 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz ).y  + tanToWorld2 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz ).z;
 					float3 ase_viewDirTS = normalize( ase_viewVectorTS );
 					float3 V809 = ase_viewDirTS;
-					float2 uv_ParallaxMap = IN.ase_texcoord6.xy * _ParallaxMap_ST.xy + _ParallaxMap_ST.zw;
-					float H809 = SAMPLE_TEXTURE2D( _ParallaxMap, sampler_ParallaxMap, uv_ParallaxMap ).r;
+					float H809 = SAMPLE_TEXTURE2D( _ParallaxMap, sampler_ParallaxMap, uv_MainTex ).r;
 					float Scale809 = _Parallax;
 					float2 localHeightoffset809 = Heightoffset809( V809 , H809 , Scale809 );
-					float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MainTex, sampler_MainTex, ( uv_MainTex + localHeightoffset809 ) );
+					float2 temp_output_811_0 = ( uv_MainTex + localHeightoffset809 );
+					float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MainTex, sampler_MainTex, temp_output_811_0 );
 					float3 temp_output_106_0 = ( _Color * tex2DNode13.rgb );
 					float dotResult230 = dot( IN.ase_normal , _LocalRainAverage );
 					float dotResult227 = dot( IN.ase_normal , _LocalRain );
@@ -683,8 +682,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					#else
 					float3 staticSwitch269 = temp_output_106_0;
 					#endif
-					float2 uv_BumpMap = IN.ase_texcoord6.xy * _BumpMap_ST.xy + _BumpMap_ST.zw;
-					float3 tex2DNode49 = UnpackScaleNormal( SAMPLE_TEXTURE2D( _BumpMap, sampler_BumpMap, ( uv_BumpMap + localHeightoffset809 ) ), _NormalIntensity );
+					float3 tex2DNode49 = UnpackScaleNormal( SAMPLE_TEXTURE2D( _BumpMap, sampler_BumpMap, ( temp_output_811_0 * _BumpTiling ) ), _NormalIntensity );
 					float2 appendResult16_g1 = (float2(tex2DNode25_g1.g , tex2DNode25_g1.b));
 					float2 temp_output_183_0 = ( ( ( appendResult16_g1 * 2.0 ) - 1.0 ) * saturate( ( temp_output_34_0_g1 - 0.5 ) ) );
 					float2 appendResult16_g9 = (float2(tex2DNode25_g9.g , tex2DNode25_g9.b));
@@ -726,7 +724,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 normalizeResult132 = normalize( ase_viewDirTS );
 					float dotResult130 = dot( staticSwitch270 , normalizeResult132 );
 					float temp_output_133_0 = ( 1.0 - dotResult130 );
-					float Angle_Ref137 = ( ( temp_output_133_0 * temp_output_133_0 ) * 0.5 );
+					float Angle_Ref137 = ( ( ( temp_output_133_0 * temp_output_133_0 ) * 0.5 ) * 0.0 );
 					float3 Surface_Albedo284 = ( staticSwitch269 * ( ( Angle_Ref137 * _DefVals.y ) + _DefVals.x ) );
 					float3 temp_cast_0 = (0.0).xxx;
 					float temp_output_145_0 = ( ( ( Angle_Ref137 * _SpecVals.y ) + _SpecVals.x ) * 0.5 );
@@ -794,8 +792,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 staticSwitch275 = temp_output_116_0;
 					#endif
 					
-					float2 uv_SpecMap = IN.ase_texcoord6.xy * _SpecMap_ST.xy + _SpecMap_ST.zw;
-					float4 tex2DNode11 = SAMPLE_TEXTURE2D( _SpecMap, sampler_SpecMap, ( uv_SpecMap + localHeightoffset809 ) );
+					float4 tex2DNode11 = SAMPLE_TEXTURE2D( _SpecMap, sampler_SpecMap, temp_output_811_0 );
 					float3 temp_output_85_0 = ( tex2DNode11.rgb * _Specularness );
 					float3 staticSwitch272 = ( float3 )0;
 					#ifdef USERAIN
@@ -1189,7 +1186,6 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_MainTex);
 				uniform float4 _MainTex_ST;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_ParallaxMap);
-				uniform float4 _ParallaxMap_ST;
 				SamplerState sampler_ParallaxMap;
 				uniform float _Parallax;
 				SamplerState sampler_MainTex;
@@ -1205,7 +1201,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				uniform float3 _EnvironmentRippleCycle;
 				uniform float _WetDropAlbedo;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_BumpMap);
-				uniform float4 _BumpMap_ST;
+				uniform float _BumpTiling;
 				SamplerState sampler_BumpMap;
 				uniform float _NormalIntensity;
 				uniform float _WetDropNormal;
@@ -1224,7 +1220,6 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				uniform float _Glossness;
 				uniform float _WetDropGlossness;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_SpecMap);
-				uniform float4 _SpecMap_ST;
 				SamplerState sampler_SpecMap;
 				uniform float _Specularness;
 				uniform float _WetDropSpecular;
@@ -1439,11 +1434,11 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 ase_viewVectorTS =  tanToWorld0 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz ).x + tanToWorld1 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz ).y  + tanToWorld2 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz ).z;
 					float3 ase_viewDirTS = normalize( ase_viewVectorTS );
 					float3 V809 = ase_viewDirTS;
-					float2 uv_ParallaxMap = IN.ase_texcoord5.xy * _ParallaxMap_ST.xy + _ParallaxMap_ST.zw;
-					float H809 = SAMPLE_TEXTURE2D( _ParallaxMap, sampler_ParallaxMap, uv_ParallaxMap ).r;
+					float H809 = SAMPLE_TEXTURE2D( _ParallaxMap, sampler_ParallaxMap, uv_MainTex ).r;
 					float Scale809 = _Parallax;
 					float2 localHeightoffset809 = Heightoffset809( V809 , H809 , Scale809 );
-					float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MainTex, sampler_MainTex, ( uv_MainTex + localHeightoffset809 ) );
+					float2 temp_output_811_0 = ( uv_MainTex + localHeightoffset809 );
+					float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MainTex, sampler_MainTex, temp_output_811_0 );
 					float3 temp_output_106_0 = ( _Color * tex2DNode13.rgb );
 					float dotResult230 = dot( IN.ase_normal , _LocalRainAverage );
 					float dotResult227 = dot( IN.ase_normal , _LocalRain );
@@ -1507,8 +1502,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					#else
 					float3 staticSwitch269 = temp_output_106_0;
 					#endif
-					float2 uv_BumpMap = IN.ase_texcoord5.xy * _BumpMap_ST.xy + _BumpMap_ST.zw;
-					float3 tex2DNode49 = UnpackScaleNormal( SAMPLE_TEXTURE2D( _BumpMap, sampler_BumpMap, ( uv_BumpMap + localHeightoffset809 ) ), _NormalIntensity );
+					float3 tex2DNode49 = UnpackScaleNormal( SAMPLE_TEXTURE2D( _BumpMap, sampler_BumpMap, ( temp_output_811_0 * _BumpTiling ) ), _NormalIntensity );
 					float2 appendResult16_g1 = (float2(tex2DNode25_g1.g , tex2DNode25_g1.b));
 					float2 temp_output_183_0 = ( ( ( appendResult16_g1 * 2.0 ) - 1.0 ) * saturate( ( temp_output_34_0_g1 - 0.5 ) ) );
 					float2 appendResult16_g9 = (float2(tex2DNode25_g9.g , tex2DNode25_g9.b));
@@ -1550,7 +1544,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 normalizeResult132 = normalize( ase_viewDirTS );
 					float dotResult130 = dot( staticSwitch270 , normalizeResult132 );
 					float temp_output_133_0 = ( 1.0 - dotResult130 );
-					float Angle_Ref137 = ( ( temp_output_133_0 * temp_output_133_0 ) * 0.5 );
+					float Angle_Ref137 = ( ( ( temp_output_133_0 * temp_output_133_0 ) * 0.5 ) * 0.0 );
 					float3 Surface_Albedo284 = ( staticSwitch269 * ( ( Angle_Ref137 * _DefVals.y ) + _DefVals.x ) );
 					float3 temp_cast_0 = (0.0).xxx;
 					float temp_output_145_0 = ( ( ( Angle_Ref137 * _SpecVals.y ) + _SpecVals.x ) * 0.5 );
@@ -1618,8 +1612,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 staticSwitch275 = temp_output_116_0;
 					#endif
 					
-					float2 uv_SpecMap = IN.ase_texcoord5.xy * _SpecMap_ST.xy + _SpecMap_ST.zw;
-					float4 tex2DNode11 = SAMPLE_TEXTURE2D( _SpecMap, sampler_SpecMap, ( uv_SpecMap + localHeightoffset809 ) );
+					float4 tex2DNode11 = SAMPLE_TEXTURE2D( _SpecMap, sampler_SpecMap, temp_output_811_0 );
 					float3 temp_output_85_0 = ( tex2DNode11.rgb * _Specularness );
 					float3 staticSwitch272 = ( float3 )0;
 					#ifdef USERAIN
@@ -1828,6 +1821,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 			AlphaToMask Off
 
 			CGPROGRAM
+				#define EPIC_WRITE_THERMAL_GBUFFER 1
 				#define ASE_GEOMETRY
 				#define ASE_FRAGMENT_NORMAL 0
 				#define ASE_RECEIVE_SHADOWS
@@ -1952,7 +1946,6 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_MainTex);
 				uniform float4 _MainTex_ST;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_ParallaxMap);
-				uniform float4 _ParallaxMap_ST;
 				SamplerState sampler_ParallaxMap;
 				uniform float _Parallax;
 				SamplerState sampler_MainTex;
@@ -1968,7 +1961,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				uniform float3 _EnvironmentRippleCycle;
 				uniform float _WetDropAlbedo;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_BumpMap);
-				uniform float4 _BumpMap_ST;
+				uniform float _BumpTiling;
 				SamplerState sampler_BumpMap;
 				uniform float _NormalIntensity;
 				uniform float _WetDropNormal;
@@ -1987,7 +1980,6 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				uniform float _Glossness;
 				uniform float _WetDropGlossness;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_SpecMap);
-				uniform float4 _SpecMap_ST;
 				SamplerState sampler_SpecMap;
 				uniform float _Specularness;
 				uniform float _WetDropSpecular;
@@ -2209,11 +2201,11 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 ase_viewVectorTS =  tanToWorld0 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz ).x + tanToWorld1 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz ).y  + tanToWorld2 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - PositionWS : UNITY_MATRIX_V[ 2 ].xyz ).z;
 					float3 ase_viewDirTS = normalize( ase_viewVectorTS );
 					float3 V809 = ase_viewDirTS;
-					float2 uv_ParallaxMap = IN.ase_texcoord4.xy * _ParallaxMap_ST.xy + _ParallaxMap_ST.zw;
-					float H809 = SAMPLE_TEXTURE2D( _ParallaxMap, sampler_ParallaxMap, uv_ParallaxMap ).r;
+					float H809 = SAMPLE_TEXTURE2D( _ParallaxMap, sampler_ParallaxMap, uv_MainTex ).r;
 					float Scale809 = _Parallax;
 					float2 localHeightoffset809 = Heightoffset809( V809 , H809 , Scale809 );
-					float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MainTex, sampler_MainTex, ( uv_MainTex + localHeightoffset809 ) );
+					float2 temp_output_811_0 = ( uv_MainTex + localHeightoffset809 );
+					float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MainTex, sampler_MainTex, temp_output_811_0 );
 					float3 temp_output_106_0 = ( _Color * tex2DNode13.rgb );
 					float dotResult230 = dot( IN.ase_normal , _LocalRainAverage );
 					float dotResult227 = dot( IN.ase_normal , _LocalRain );
@@ -2277,8 +2269,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					#else
 					float3 staticSwitch269 = temp_output_106_0;
 					#endif
-					float2 uv_BumpMap = IN.ase_texcoord4.xy * _BumpMap_ST.xy + _BumpMap_ST.zw;
-					float3 tex2DNode49 = UnpackScaleNormal( SAMPLE_TEXTURE2D( _BumpMap, sampler_BumpMap, ( uv_BumpMap + localHeightoffset809 ) ), _NormalIntensity );
+					float3 tex2DNode49 = UnpackScaleNormal( SAMPLE_TEXTURE2D( _BumpMap, sampler_BumpMap, ( temp_output_811_0 * _BumpTiling ) ), _NormalIntensity );
 					float2 appendResult16_g1 = (float2(tex2DNode25_g1.g , tex2DNode25_g1.b));
 					float2 temp_output_183_0 = ( ( ( appendResult16_g1 * 2.0 ) - 1.0 ) * saturate( ( temp_output_34_0_g1 - 0.5 ) ) );
 					float2 appendResult16_g9 = (float2(tex2DNode25_g9.g , tex2DNode25_g9.b));
@@ -2320,7 +2311,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 normalizeResult132 = normalize( ase_viewDirTS );
 					float dotResult130 = dot( staticSwitch270 , normalizeResult132 );
 					float temp_output_133_0 = ( 1.0 - dotResult130 );
-					float Angle_Ref137 = ( ( temp_output_133_0 * temp_output_133_0 ) * 0.5 );
+					float Angle_Ref137 = ( ( ( temp_output_133_0 * temp_output_133_0 ) * 0.5 ) * 0.0 );
 					float3 Surface_Albedo284 = ( staticSwitch269 * ( ( Angle_Ref137 * _DefVals.y ) + _DefVals.x ) );
 					float3 temp_cast_0 = (0.0).xxx;
 					float temp_output_145_0 = ( ( ( Angle_Ref137 * _SpecVals.y ) + _SpecVals.x ) * 0.5 );
@@ -2388,8 +2379,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 staticSwitch275 = temp_output_116_0;
 					#endif
 					
-					float2 uv_SpecMap = IN.ase_texcoord4.xy * _SpecMap_ST.xy + _SpecMap_ST.zw;
-					float4 tex2DNode11 = SAMPLE_TEXTURE2D( _SpecMap, sampler_SpecMap, ( uv_SpecMap + localHeightoffset809 ) );
+					float4 tex2DNode11 = SAMPLE_TEXTURE2D( _SpecMap, sampler_SpecMap, temp_output_811_0 );
 					float3 temp_output_85_0 = ( tex2DNode11.rgb * _Specularness );
 					float3 staticSwitch272 = ( float3 )0;
 					#ifdef USERAIN
@@ -2583,6 +2573,11 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					#if defined(SHADOWS_SHADOWMASK) && (UNITY_ALLOWED_MRT_COUNT > 4)
 						outShadowMask = UnityGetRawBakedOcclusions( IN.ambientOrLightmapUV.xy, float3( 0, 0, 0 ) );
 					#endif
+					#if defined(EPIC_WRITE_THERMAL_GBUFFER)
+					if (_ThermalVisionOn > 0.0)
+					    outGBuffer0.rgb = o.Albedo;
+					#endif
+
 					#ifndef UNITY_HDR_ON
 						outEmission.rgb = exp2(-outEmission.rgb);
 					#endif
@@ -2705,7 +2700,6 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_MainTex);
 				uniform float4 _MainTex_ST;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_ParallaxMap);
-				uniform float4 _ParallaxMap_ST;
 				SamplerState sampler_ParallaxMap;
 				uniform float _Parallax;
 				SamplerState sampler_MainTex;
@@ -2721,7 +2715,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 				uniform float3 _EnvironmentRippleCycle;
 				uniform float _WetDropAlbedo;
 				UNITY_DECLARE_TEX2D_NOSAMPLER(_BumpMap);
-				uniform float4 _BumpMap_ST;
+				uniform float _BumpTiling;
 				SamplerState sampler_BumpMap;
 				uniform float _NormalIntensity;
 				uniform float _WetDropNormal;
@@ -2930,11 +2924,11 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 ase_viewVectorTS =  tanToWorld0 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - ase_positionWS : UNITY_MATRIX_V[ 2 ].xyz ).x + tanToWorld1 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - ase_positionWS : UNITY_MATRIX_V[ 2 ].xyz ).y  + tanToWorld2 * ( ( unity_OrthoParams.w == 0 ) ? _WorldSpaceCameraPos - ase_positionWS : UNITY_MATRIX_V[ 2 ].xyz ).z;
 					float3 ase_viewDirTS = normalize( ase_viewVectorTS );
 					float3 V809 = ase_viewDirTS;
-					float2 uv_ParallaxMap = IN.ase_texcoord2.xy * _ParallaxMap_ST.xy + _ParallaxMap_ST.zw;
-					float H809 = SAMPLE_TEXTURE2D( _ParallaxMap, sampler_ParallaxMap, uv_ParallaxMap ).r;
+					float H809 = SAMPLE_TEXTURE2D( _ParallaxMap, sampler_ParallaxMap, uv_MainTex ).r;
 					float Scale809 = _Parallax;
 					float2 localHeightoffset809 = Heightoffset809( V809 , H809 , Scale809 );
-					float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MainTex, sampler_MainTex, ( uv_MainTex + localHeightoffset809 ) );
+					float2 temp_output_811_0 = ( uv_MainTex + localHeightoffset809 );
+					float4 tex2DNode13 = SAMPLE_TEXTURE2D( _MainTex, sampler_MainTex, temp_output_811_0 );
 					float3 temp_output_106_0 = ( _Color * tex2DNode13.rgb );
 					float dotResult230 = dot( IN.ase_normal , _LocalRainAverage );
 					float dotResult227 = dot( IN.ase_normal , _LocalRain );
@@ -2998,8 +2992,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					#else
 					float3 staticSwitch269 = temp_output_106_0;
 					#endif
-					float2 uv_BumpMap = IN.ase_texcoord2.xy * _BumpMap_ST.xy + _BumpMap_ST.zw;
-					float3 tex2DNode49 = UnpackScaleNormal( SAMPLE_TEXTURE2D( _BumpMap, sampler_BumpMap, ( uv_BumpMap + localHeightoffset809 ) ), _NormalIntensity );
+					float3 tex2DNode49 = UnpackScaleNormal( SAMPLE_TEXTURE2D( _BumpMap, sampler_BumpMap, ( temp_output_811_0 * _BumpTiling ) ), _NormalIntensity );
 					float2 appendResult16_g1 = (float2(tex2DNode25_g1.g , tex2DNode25_g1.b));
 					float2 temp_output_183_0 = ( ( ( appendResult16_g1 * 2.0 ) - 1.0 ) * saturate( ( temp_output_34_0_g1 - 0.5 ) ) );
 					float2 appendResult16_g9 = (float2(tex2DNode25_g9.g , tex2DNode25_g9.b));
@@ -3041,7 +3034,7 @@ Shader "Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax"
 					float3 normalizeResult132 = normalize( ase_viewDirTS );
 					float dotResult130 = dot( staticSwitch270 , normalizeResult132 );
 					float temp_output_133_0 = ( 1.0 - dotResult130 );
-					float Angle_Ref137 = ( ( temp_output_133_0 * temp_output_133_0 ) * 0.5 );
+					float Angle_Ref137 = ( ( ( temp_output_133_0 * temp_output_133_0 ) * 0.5 ) * 0.0 );
 					float3 Surface_Albedo284 = ( staticSwitch269 * ( ( Angle_Ref137 * _DefVals.y ) + _DefVals.x ) );
 					float3 temp_cast_0 = (0.0).xxx;
 					float3 staticSwitch283 = ( float3 )0;
@@ -4050,7 +4043,8 @@ Version=19914
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":134,"pos":[1232,-312],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":135,"pos":[1408,-312],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":136,"pos":[1232,-216],"params":["Inherit","False","Constant","_Float1","Float 1","30","0","Create","True","0","0","0","False","0","False","Object","-1","","0.5","0","0","0","0","1","FLOAT","0"]}
-{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":137,"pos":[1568,-312],"params":["Inherit","False","Angle Ref","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":817,"pos":[1568,-312],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.RegisterLocalVarNode, AmplifyShaderEditor","id":137,"pos":[1696,-312],"params":["Inherit","False","Angle Ref","-1","True","1","0","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.GetLocalVarNode, AmplifyShaderEditor","id":142,"pos":[-1096,-696],"params":["Inherit","False","137","Angle Ref","1","0","OBJECT","","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":144,"pos":[-776,-696],"params":["Inherit","False","2","2","0","FLOAT","0","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":146,"pos":[-848,-784],"params":["Inherit","False","Constant","_Float2","Float 2","30","0","Create","True","0","0","0","False","0","False","Object","-1","","0.5","0","0","0","0","1","FLOAT","0"]}
@@ -4136,10 +4130,8 @@ Version=19914
 {"type":"AmplifyShaderEditor.CustomExpressionNode, AmplifyShaderEditor","id":809,"pos":[-3740,3500],"params":["Float","False","return V.xy/max(V.z+0.42,0.05)*(H-0.5)*Scale;","2","Create","3","True","V","FLOAT3","0,0,0","In","","Inherit","False","True","H","FLOAT","0","In","","Inherit","False","True","Scale","FLOAT","0","In","","Inherit","False","Height offset","True","False","0","","False","3","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","2","FLOAT","0","False","1","FLOAT2","0"]}
 {"type":"AmplifyShaderEditor.TextureCoordinatesNode, AmplifyShaderEditor","id":810,"pos":[-4580,3500],"params":["Inherit","False","0","9","2","_MainTex","3","2","SAMPLER2D","","False","0","FLOAT2","1,1","False","1","FLOAT2","0,0","False","5","FLOAT2","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
 {"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":811,"pos":[-2900,3500],"params":["Inherit","False","2","2","0","FLOAT2","0,0","False","1","FLOAT2","0,0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.TextureCoordinatesNode, AmplifyShaderEditor","id":812,"pos":[-4580,3740],"params":["Inherit","False","0","8","2","_SpecMap","3","2","SAMPLER2D","","False","0","FLOAT2","1,1","False","1","FLOAT2","0,0","False","5","FLOAT2","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
-{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":813,"pos":[-2900,3740],"params":["Inherit","False","2","2","0","FLOAT2","0,0","False","1","FLOAT2","0,0","False","1","FLOAT2","0"]}
-{"type":"AmplifyShaderEditor.TextureCoordinatesNode, AmplifyShaderEditor","id":814,"pos":[-4580,3980],"params":["Inherit","False","0","10","2","_BumpMap","3","2","SAMPLER2D","","False","0","FLOAT2","1,1","False","1","FLOAT2","0,0","False","5","FLOAT2","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
-{"type":"AmplifyShaderEditor.SimpleAddOpNode, AmplifyShaderEditor","id":815,"pos":[-2900,3980],"params":["Inherit","False","2","2","0","FLOAT2","0,0","False","1","FLOAT2","0,0","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":815,"pos":[-2660,3740],"params":["Inherit","False","2","2","0","FLOAT2","0,0","False","1","FLOAT","0","False","1","FLOAT2","0"]}
+{"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":816,"pos":[-2900,3980],"params":["Inherit","False","Property","_BumpTiling","Base UV Normal Tiling","35","0","Create","False","0","0","0","False","0","False","Object","-1","","1","1","0","0","0","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":0,"pos":[0,0],"params":["Float","False","False","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","New Amplify Shader","08254c55dd5c5a2cb8dc25eeaa274138","True","ExtraPrePass","0","0","ExtraPrePass","6","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","True","1","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","False","True","True","0","False","","True","True","True","True","True","True","0","False","","False","False","False","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","False","True","1","LightMode=ForwardBase","False","False","0","","178","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","RenderType=Opaque","Queue=Geometry","DisableBatching=False","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","LightMode=ForwardBase","=","=","=","=","=","=","=","=","=","=","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":2,"pos":[0,0],"params":["Float","False","False","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","New Amplify Shader","08254c55dd5c5a2cb8dc25eeaa274138","True","ForwardAdd","0","2","ForwardAdd","0","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","True","4","1","False","","1","False","","0","1","False","","0","False","","False","False","False","False","False","False","False","False","False","False","False","True","False","True","False","False","False","False","False","False","False","False","False","False","True","2","False","","False","False","False","True","1","LightMode=ForwardAdd","False","False","0","","118","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","RenderType=Opaque","Queue=Geometry","DisableBatching=False","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","LightMode=ForwardAdd","=","=","=","=","=","=","=","=","=","=","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":3,"pos":[0,0],"params":["Float","False","False","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","New Amplify Shader","08254c55dd5c5a2cb8dc25eeaa274138","True","Deferred","0","3","Deferred","0","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","True","False","True","False","False","False","False","False","False","False","False","False","False","False","False","False","False","True","1","LightMode=Deferred","False","False","0","","104","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","RenderType=Opaque","Queue=Geometry","DisableBatching=False","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","LightMode=Deferred","=","=","=","=","=","=","=","=","=","=","0","Standard","0","True","0"]}
@@ -4147,6 +4139,7 @@ Version=19914
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":5,"pos":[0,0],"params":["Float","False","False","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","New Amplify Shader","08254c55dd5c5a2cb8dc25eeaa274138","True","ShadowCaster","0","5","ShadowCaster","0","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","False","False","False","False","False","False","False","False","False","False","False","True","0","False","","True","False","True","False","False","False","False","False","False","False","False","False","False","True","1","False","","True","3","False","","False","False","True","1","LightMode=ShadowCaster","False","False","0","","110","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","RenderType=Opaque","Queue=Geometry","DisableBatching=False","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","LightMode=ShadowCaster","=","=","=","=","=","=","=","=","=","=","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":6,"pos":[0,0],"params":["Float","False","False","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","New Amplify Shader","08254c55dd5c5a2cb8dc25eeaa274138","True","SceneSelectionPass","0","6","SceneSelectionPass","0","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","True","False","True","False","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","True","1","LightMode=SceneSelectionPass","False","False","0","","104","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","RenderType=Opaque","Queue=Geometry","DisableBatching=False","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","LightMode=SceneSelectionPass","=","=","=","=","=","=","=","=","=","=","0","Standard","0","True","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":7,"pos":[0,0],"params":["Float","False","False","-1","3","AmplifyShaderEditor.MaterialInspector","0","3","New Amplify Shader","08254c55dd5c5a2cb8dc25eeaa274138","True","ScenePickingPass","0","7","ScenePickingPass","0","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","False","False","False","False","False","False","False","False","False","False","False","False","True","False","True","False","False","False","False","False","False","False","False","False","False","True","1","False","","False","False","False","True","1","LightMode=Picking","False","False","0","","104","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","RenderType=Opaque","Queue=Geometry","DisableBatching=False","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","=","LightMode=Picking","=","=","=","=","=","=","=","=","=","=","0","Standard","0","True","0"]}
+{"type":"AmplifyShaderEditor.CustomExpressionNode, AmplifyShaderEditor","id":818,"pos":[1375,-180],"params":["Float","False","#define EPIC_WRITE_THERMAL_GBUFFER 1\nreturn Albedo;","3","Create","1","True","Albedo","FLOAT3","0,0,0","In","","Inherit","False","Thermal GBuffer Output","True","False","0","","False","1","0","FLOAT3","0,0,0","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.TemplateMultiPassMasterNode, AmplifyShaderEditor","id":1,"pos":[1700,-100],"params":["Float","False","True","-1","3","AmplifyShaderEditor.MaterialInspector","0","13","Epic Replacements/p0/Reflective/Bumped Specular SMap Parallax","08254c55dd5c5a2cb8dc25eeaa274138","True","ForwardBase","0","1","ForwardBase","17","False","True","0","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","True","0","False","","False","True","0","False","","False","True","True","True","True","True","0","False","","False","False","True","False","False","False","False","True","False","0","False","","255","False","","255","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","0","False","","False","True","1","False","","True","3","False","","True","True","0","False","","0","False","","True","1","False","","True","3","RenderType=Opaque=RenderType","Queue=Geometry=Queue=0","DisableBatching=False=DisableBatching","True","3","True","12","all","0","False","True","1","1","False","","0","False","","1","1","False","","0","False","","True","1","False","","1","False","","False","False","False","False","False","False","False","False","False","False","True","False","True","False","False","False","False","False","False","False","False","False","True","False","False","False","False","True","1","LightMode=ForwardBase","False","False","0","","3","=","=","=","0","Standard","45","Category","0","0","  Instanced Terrain Normals","1","0","Workflow","0","639281168633805685","Surface","0","0","  Blend","0","0","  Dither Shadows","1","0","Two Sided","1","0","Alpha Clipping","0","0","  Use Shadow Threshold","0","0","Deferred Pass","1","0","Normal Space","0","0","Transmission","0","0","  Transmission Shadow","0.5,False,","0","Translucency","0","0","  Translucency Strength","1,False,","0","  Normal Distortion","0.5,False,","0","  Scattering","2,False,","0","  Direct","0.9,False,","0","  Ambient","0.1,False,","0","  Shadow","0.5,False,","0","Cast Shadows","1","0","Receive Shadows","1","0","Receive Specular","2","0","Receive Reflections","2","0","GPU Instancing","1","0","LOD CrossFade","1","0","Built-in Fog","1","0","Ambient Light","1","0","Meta Pass","1","0","Add Pass","1","0","Override Baked GI","0","0","Write Depth","0","0","  Conservative","0","0","Extra Pre Pass","0","0","Tessellation","0","0","  Phong","0","0","  Strength","0.5,False,","0","  Type","0","0","  Tess","16,False,","0","  Min","10,False,","0","  Max","25,False,","0","  Edge Length","16,False,","0","  Max Displacement","25,False,","0","Disable Batching","0","0","Vertex Position","1","0","0","8","False","True","True","True","True","True","True","True","False","","True","0"]}
 {"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":325,"pos":[-3650,700],"params":["Inherit","False","4300","900","Game-controlled thermal surface range. X Min / Y Max / Z Detail / W Offset. USEHEAT has its own source path; PBR reflections remain in the lighting model.","15","78","57","77","301","302","303","304","305","306","307","308","309","310","311","312","THERMAL VISION RESPONSE","0.4,0.24,0.52,1","0","0"]}
 {"type":"AmplifyShaderEditor.CommentaryNode, AmplifyShaderEditor","id":326,"pos":[-3650,1650],"params":["Inherit","False","4300","1700","Heat region uses local coordinates. Game drives Celsius, region, visibility and factors through HotObject. White-hot behavior uses the recovered unclamped curve.","21","52","51","62","61","60","58","281","283","288","289","290","291","292","293","294","295","296","297","298","299","300","LOCALIZED HEAT GLOW","0.55,0.25,0.12,1","0","0"]}
@@ -4155,7 +4148,6 @@ Version=19914
 {"wire":[49,1,815,0]}
 {"wire":[49,5,44,0]}
 {"wire":[11,0,8,0]}
-{"wire":[11,1,813,0]}
 {"wire":[190,0,189,0]}
 {"wire":[190,1,79,0]}
 {"wire":[192,0,191,0]}
@@ -4293,7 +4285,8 @@ Version=19914
 {"wire":[134,1,133,0]}
 {"wire":[135,0,134,0]}
 {"wire":[135,1,136,0]}
-{"wire":[137,0,135,0]}
+{"wire":[817,0,135,0]}
+{"wire":[137,0,817,0]}
 {"wire":[144,0,143,0]}
 {"wire":[144,1,803,1]}
 {"wire":[145,0,144,0]}
@@ -4403,17 +4396,16 @@ Version=19914
 {"wire":[810,2,9,0]}
 {"wire":[811,0,810,0]}
 {"wire":[811,1,809,0]}
-{"wire":[812,2,8,0]}
-{"wire":[813,0,812,0]}
-{"wire":[813,1,809,0]}
-{"wire":[814,2,10,0]}
-{"wire":[815,0,814,0]}
-{"wire":[815,1,809,0]}
-{"wire":[1,0,312,0]}
+{"wire":[1,0,818,0]}
+{"wire":[818,0,312,0]}
 {"wire":[1,1,285,0]}
 {"wire":[1,3,802,0]}
 {"wire":[1,5,273,0]}
 {"wire":[1,6,125,0]}
 {"wire":[1,2,324,0]}
+{"wire":[806,1,810,0]}
+{"wire":[11,1,811,0]}
+{"wire":[815,0,811,0]}
+{"wire":[815,1,816,0]}
 ASEEND*/
-//CHKSM=B6B529186FF49453311E2B551B7460D447894B26
+//CHKSM=FFD5B806BE4258F9FEFE716DDD5C2073AED77111

@@ -311,12 +311,12 @@ Shader "Epic Replacements/Custom/Glass2"
 				
 				float DefValsresponse811( float4 K, float Rim )
 				{
-					return K.x + K.y * Rim;
+					return K.x + K.y * (Rim * 0.0);
 				}
 				
 				float SpecValsresponse816( float4 K, float Rim )
 				{
-					return K.x + K.y * Rim;
+					return K.x + K.y * (Rim * 0.0);
 				}
 				
 
@@ -865,12 +865,12 @@ Shader "Epic Replacements/Custom/Glass2"
 				
 				float DefValsresponse811( float4 K, float Rim )
 				{
-					return K.x + K.y * Rim;
+					return K.x + K.y * (Rim * 0.0);
 				}
 				
 				float SpecValsresponse816( float4 K, float Rim )
 				{
-					return K.x + K.y * Rim;
+					return K.x + K.y * (Rim * 0.0);
 				}
 				
 
@@ -1318,7 +1318,7 @@ Shader "Epic Replacements/Custom/Glass2"
 				
 				float DefValsresponse811( float4 K, float Rim )
 				{
-					return K.x + K.y * Rim;
+					return K.x + K.y * (Rim * 0.0);
 				}
 				
 
@@ -2050,12 +2050,12 @@ Version=19914
 {"type":"AmplifyShaderEditor.ViewDirInputsCoordNode, AmplifyShaderEditor","id":808,"pos":[-2460,-20],"params":["Inherit","False","Tangent","False","0","4","FLOAT3","0","FLOAT","1","FLOAT","2","FLOAT","3"]}
 {"type":"AmplifyShaderEditor.CustomExpressionNode, AmplifyShaderEditor","id":809,"pos":[-2040,-500],"params":["Float","False","float a=1-saturate(V.z); return 0.5*a*a;","1","Create","1","True","V","FLOAT3","0,0,0","In","","Inherit","False","Grazing response","True","False","0","","False","1","0","FLOAT3","0,0,0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":810,"pos":[-3300,220],"params":["Inherit","False","Property","_DefVals","Defuse Vals","3","0","Create","False","0","0","0","False","0","False","Object","-1","","0.5,0.7,0,0","0.5,0.7,0,0","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
-{"type":"AmplifyShaderEditor.CustomExpressionNode, AmplifyShaderEditor","id":811,"pos":[-1620,-20],"params":["Float","False","return K.x + K.y * Rim;","1","Create","2","True","K","FLOAT4","0,0,0,0","In","","Inherit","False","True","Rim","FLOAT","0","In","","Inherit","False","DefVals response","True","False","0","","False","2","0","FLOAT4","0,0,0,0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.CustomExpressionNode, AmplifyShaderEditor","id":811,"pos":[-1620,-20],"params":["Float","False","return K.x + K.y * (Rim * 0.0);","1","Create","2","True","K","FLOAT4","0,0,0,0","In","","Inherit","False","True","Rim","FLOAT","0","In","","Inherit","False","DefVals response","True","False","0","","False","2","0","FLOAT4","0,0,0,0","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":812,"pos":[-1620,220],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.ColorNode, AmplifyShaderEditor","id":813,"pos":[-3300,460],"params":["Inherit","False","Property","_SpecColor","Specular Color","4","0","Fetch","False","0","0","0","False","0","False","Object","-1","","0.5,0.5,0.5,1","0.5,0.5,0.5,1","True","True","0","6","COLOR","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4","FLOAT3","5"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":814,"pos":[-1620,460],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.Vector4Node, AmplifyShaderEditor","id":815,"pos":[-3300,700],"params":["Inherit","False","Property","_SpecVals","Specular Vals","5","0","Create","False","0","0","0","False","0","False","Object","-1","","1.1,2,0,0","1.1,2,0,0","0","5","FLOAT4","0","FLOAT","1","FLOAT","2","FLOAT","3","FLOAT","4"]}
-{"type":"AmplifyShaderEditor.CustomExpressionNode, AmplifyShaderEditor","id":816,"pos":[-1620,700],"params":["Float","False","return K.x + K.y * Rim;","1","Create","2","True","K","FLOAT4","0,0,0,0","In","","Inherit","False","True","Rim","FLOAT","0","In","","Inherit","False","SpecVals response","True","False","0","","False","2","0","FLOAT4","0,0,0,0","False","1","FLOAT","0","False","1","FLOAT","0"]}
+{"type":"AmplifyShaderEditor.CustomExpressionNode, AmplifyShaderEditor","id":816,"pos":[-1620,700],"params":["Float","False","return K.x + K.y * (Rim * 0.0);","1","Create","2","True","K","FLOAT4","0,0,0,0","In","","Inherit","False","True","Rim","FLOAT","0","In","","Inherit","False","SpecVals response","True","False","0","","False","2","0","FLOAT4","0,0,0,0","False","1","FLOAT","0","False","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.SimpleMultiplyOpNode, AmplifyShaderEditor","id":817,"pos":[-1620,940],"params":["Inherit","False","2","2","0","FLOAT3","0,0,0","False","1","FLOAT","0","False","1","FLOAT3","0"]}
 {"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":818,"pos":[-3300,940],"params":["Inherit","False","Property","_Specular","_Specular","6","0","Create","False","0","0","0","False","0","False","Object","-1","","0.078125","0.078125","0.01","5","0","1","FLOAT","0"]}
 {"type":"AmplifyShaderEditor.RangedFloatNode, AmplifyShaderEditor","id":819,"pos":[-3300,1180],"params":["Inherit","False","Property","_Glossness","_Glossness","7","0","Create","False","0","0","0","False","0","False","Object","-1","","0.078125","0.078125","0.01","5","0","1","FLOAT","0"]}
@@ -2097,4 +2097,4 @@ Version=19914
 {"wire":[1,5,820,0]}
 {"wire":[1,7,823,0]}
 ASEEND*/
-//CHKSM=60147E7CF71987705C54A34AF3AAE5D6D4E28DA2
+//CHKSM=718175851AD17E0182E65C95EC5C36A3E26F0747
